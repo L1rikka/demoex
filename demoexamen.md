@@ -95,6 +95,7 @@ NOTE - BLUE, TIP - GREEN, IMPORTANT - PURPLE, WARNING - Yellow, CAUTION - Red
 > Cписок команд для настройки маршрутизации:
 >
 ```diff
+- Блок 1 Поднять службу FRR
 + dnf/apt-get install frr -y #установка утилиты frr для настройки динамической маршрутизации
 
 + nano /etc/frr/daemons > ospfd = yes # для активации протокола OSPF
@@ -104,6 +105,8 @@ NOTE - BLUE, TIP - GREEN, IMPORTANT - PURPLE, WARNING - Yellow, CAUTION - Red
 + ss -tulpn | grep ospf #проверка связалась ли служба с сетевыми интерфейсами и готова ли принимать подключения
 
 + vtysh #команда открывающая терминал frr
+
+- Блок 2 включить OSPF и указать какие сети пускать
 
 + configure terminal #переход в режим глобальной конфигурации
 
@@ -117,11 +120,15 @@ NOTE - BLUE, TIP - GREEN, IMPORTANT - PURPLE, WARNING - Yellow, CAUTION - Red
 
 + network 10.10.10.0/30 area 0 #Объявление туннеля между HQ-RTR и BR-RTR поверх него будет работать OSPF и отправлять пакеты для обоих офисов.
 
+- Блок 3 Настроить поведение на самом туннеле tun1
+
 + interface tun1 #переход в режим настройки конкретного интерфейса tun1 (туннеля)
 
 + no ip ospf passive #Снимает пассивный режим и включает. В сочетании с passive-interface default это создаёт подход запрещено все, кроме разрешенного. OSPF обменивается пакетами только через этот интерфейс
 
 + no ip ospf network broadcast #Отключает режим широковещательной сети т.к для туннелей point-to-point это предотвращает лишние выборы выделенного маршрутизатора ускоряя сходить сети.
+
+- Блок 4 Включить MD5-пароль и сохранить
 
 + ip ospf authentication message-digest #Включает алгоритм шифрования и проверки сообщений на интерфейсе.
 
